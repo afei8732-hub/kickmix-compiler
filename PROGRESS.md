@@ -73,3 +73,44 @@ Two bugs found by the model/circuit comparison and worth recording: (1) the `Z_P
 kicks were applied *after* the phase register had been un-shifted, which multiplied the
 phase by `2**s`; (2) the copy `y -> R` was never undone, which left 29 scratch qubits
 dirty and made every fuzz shot fail with `dirty scratch qubits`.
+
+## M4 — packaging and the local end-to-end run
+
+`pack/pack.py` is the only thing that produces the upload: it enforces the grader's
+layout, re-reads every circuit with kickmix (so a corrupt file fails locally instead of
+in the grader), rejects ANGLE circuits wider than 128 qubits, checks the six arrays in
+`dfthcsos/submission.npz`, scores the tasks it has inputs for, and writes a byte-for-byte
+reproducible archive (fixed timestamps, sorted entries, sha256 in the report).
+
+```
+$ .venv/bin/python -m pack.pack --eps-phase 2.71e-11      # strict
+error: submission is incomplete, missing: dqi, dfthcsos/angle_k_*, dfthcsos/submission.npz
+$ .venv/bin/python -m pack.pack --allow-partial --eps-phase 2.71e-11
+wrote out/submission.zip (74999 bytes, sha256 f6c43d6b123ca45d...)
+entries: invsqrt.kmb
+tasks scored locally: 1/3, geometric mean ratio 1.586
+$ .venv/bin/python -m pytest        # 38 passed
+```
+
+**Why the archive is partial.** `dqi` and `dfthcsos` are *optimisation* tasks: the
+submission is a circuit (or an `npz` + ANGLE circuits) that has to keep the *reference*
+interface — 840 syndrome qubits and 49140 measurement bits for `dqi`, the block-encoding
+arrays for `dfthcsos`. Those interfaces are published only in the competition Data tab,
+which is not reachable anonymously from this machine (`BLOCKERS.md` B1: the download
+returns a sign-in page). Without them a generated `dqi`/`dfthcsos` artifact cannot be
+verified against the grader's contract, so packing one would be guessing, and a wrong
+file is worse than a missing one. `pack.py` therefore refuses to produce a "complete"
+archive until `data/` is populated — that is the one human step left
+(`HUMAN_STEPS.md` §4).
+
+Local state of the three tasks:
+
+| task | artifact | cost | reference | ratio |
+|---|---|---|---|---|
+| invsqrt | `out/invsqrt.kmb` | Q=249, C=5248.2, score 1.307e6 | 2.077e6 | **1.589** |
+| dqi | needs `data/` (reference circuit to optimise) | `R(eps+)*Q^2*T` implemented and validated against the paper (2.6178e13 vs 2.44e13) | 2.44e13 | unknown |
+| dfthcsos | needs `data/` (`U, W, H2_I, ...`) | `lambda_eff*T*min(Q,128)` implemented, `lambda_eff` tested | unknown | unknown |
+
+Geometric mean of what is measurable today: **1.586** (one task). If `dqi` and
+`dfthcsos` came in at parity the entry would score 1.586^(1/3) = 1.166; every extra
+factor `f` on the other two tasks multiplies the entry score by `f^(2/3)`.
