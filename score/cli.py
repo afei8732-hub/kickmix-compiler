@@ -75,8 +75,10 @@ def cmd_score_invsqrt(args: argparse.Namespace) -> int:
 
     seed = fiat_shamir_seed(data, extra=args.extra_seed)
     print(f"# seed={seed} shots={args.shots}", file=sys.stderr)
+    import kickmix as km
+
     res = fuzz_circuit(
-        path,
+        km.Circuit.from_file(str(path)),
         input_sampler=_make_sampler(seed, args.shots),
         target_phase_turns=_target_turns,
         tolerance_turns=_tolerance,
