@@ -306,7 +306,8 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - CLI helper
 
         worst, at, margin = exhaustive_margin(_plan(cp))
         c = invsqrt_cost(cost, math.pi * margin)
-        ref = BASELINES["invsqrt"]["score_published"]
+        # exact reference score: Q_ref * C_ref (the paper rounds 2,076,880 to 2.08e6)
+        ref = BASELINES["invsqrt"]["num_qubits"] * BASELINES["invsqrt"]["c_published"]
         out |= {
             "worst_relative_error": worst,
             "worst_relative_error_log2": math.log2(worst),
