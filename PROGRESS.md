@@ -4,6 +4,9 @@
 |---|---|---|
 | M1 rules + env + licence + public repo | done | `RULES_NOTES.md`, `scripts/setup_env.sh`, extension builds, Apache-2.0 visible on GitHub |
 | M2 local scorer + verifier + tests | done | `score/{cost,verify,metric,cli}.py`, `tests/test_score.py` (21 passed), `python -m score.cli baselines` |
+| M3 invsqrt optimisation loop | done | `gen/{invsqrt,invsqrt_model}.py`, Q=249 / 5014 Toffolis / C=5248 / ratio **1.589**, `tests/test_invsqrt.py` (9 passed) |
+| M4 dfthcsos pipeline + `pack.py` | partial (data-gated) | `pack/pack.py` + `tests/test_pack.py` (8 passed) build a validated, reproducible `out/submission.zip`; `dqi`/`dfthcsos` artifacts need the competition Data (`BLOCKERS.md` B1) |
+| M5 docs | done | `README.md`, `WRITEUP.md`, `SUBMISSION.md`, `HUMAN_STEPS.md`, `docs/AGENT_LOG.md`, `results/results.csv` |
 
 ## M2 evidence — scorer reproduces the published baselines
 
@@ -114,3 +117,28 @@ Local state of the three tasks:
 Geometric mean of what is measurable today: **1.586** (one task). If `dqi` and
 `dfthcsos` came in at parity the entry would score 1.586^(1/3) = 1.166; every extra
 factor `f` on the other two tasks multiplies the entry score by `f^(2/3)`.
+
+## M5 — documentation
+
+* `README.md` — what the entry is, the measured `invsqrt` numbers, quickstart, layout,
+  provenance/licence.
+* `WRITEUP.md` — the technical story: what the metric pays for, the normalise → QROM →
+  Horner → denormalise design, the two bugs the bit-exact model caught, where the
+  2^-26.07 error comes from, a per-component Toffoli table, the three remaining
+  optimisation ideas with their predicted gains, and the honest status of `dqi` /
+  `dfthcsos`.
+* `SUBMISSION.md` — how the archive is built and uploaded, expected leaderboard numbers,
+  the plan for the two data-gated tasks in value order, and what is deliberately not in
+  the archive.
+* `HUMAN_STEPS.md` — the eight things only a human can do (account, identity check,
+  joining, Data download, submitting, selecting the two final submissions, notebook,
+  paperwork).
+* `docs/AGENT_LOG.md` — provenance: sources used, what the agent deliberately did not do
+  (no account, no submission, no paid APIs, no secrets, no leaderboard probing), and the
+  honesty notes about B1/B2.
+* `results/results.csv` — every measured row, reference rows included, with the note
+  column saying where each number came from.
+
+Final local state: `pytest` → **38 passed**; `score.cli score-invsqrt` → 0 failures,
+`C = 5248.168`, score 1,306,794, ratio 1.589; `pack.pack` → strict mode refuses an
+incomplete archive (exit 2), `--allow-partial` writes a 74,999-byte reproducible zip.

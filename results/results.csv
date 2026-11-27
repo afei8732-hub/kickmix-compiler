@@ -1,0 +1,5 @@
+task,artifact,plan,Q,toffoli_like,t_like,fine_rotations,C,score,ref_cost,ratio,note
+invsqrt,reference (paper),paper-III.1.2,260,7735,1,37,7988.0,2076880.0,2076880.0,1.000000,"paper reports 2.08e6 and 2^-25.07 worst relative error"
+invsqrt,out/invsqrt.kmb,invsqrt_a9_d2_g30_y28_p40_f2,249,5014,1,35,5248.168,1306793.9,2076880.0,1.589294,"phase margin 3.35e-11 turns from fuzz, 0/16 failures, worst rel 2^-26.07 exhaustive"
+dqi,reference (paper),paper-III.2,1893,5730597,0,0,,2.6178e13,24400000000000.0,0.932,"local cost from published Q/T with eps+=8.7e-4; paper rounds the score to 2.44e13"
+dfthcsos,reference (paper),paper-III.3,,,0,0,,,,,"needs competition Data: lambda_eff, T and Q of the instance are not in the paper"
